@@ -385,20 +385,68 @@ test('project handoff files use the student project name', async ({ page }) => {
   await expect(page.locator('#sm-toast')).toContainText('Exported rocket-rehearsal-frame-001.png');
 });
 
-test('export menu provides GIF, WebM, PNG, and PNG ZIP downloads', async ({ page }) => {
+test('export menu provides GIF, WebM, PNG, and transparent PNG downloads', async ({ page }) => {
   await openEditor(page);
-  await page.evaluate(() => { app.newProject(); app.setProjectName('Export demo'); app.isSmooth=false; app.isLooping=false; app.fps=30; app.frameDelays=[3]; });
+  const bgData = await page.evaluate(() => {
+    app.newProject(); app.setProjectName('Export demo'); app.isSmooth=false; app.isLooping=false; app.fps=30; app.frameDelays=[3];
+    const canvas = document.createElement('canvas'); canvas.width = 1; canvas.height = 1;
+    const ctx = canvas.getContext('2d'); ctx.fillStyle = '#ef4444'; ctx.fillRect(0, 0, 1, 1);
+    return canvas.toDataURL('image/png');
+  });
+  await page.evaluate(data => new Promise(resolve => {
+    app.backgroundData = data;
+    app.bgImage = new Image();
+    app.bgImage.onload = () => { app.render(); resolve(); };
+    app.bgImage.src = data;
+  }), bgData);
 
   await page.getByRole('button', { name: 'Open export options' }).click();
-  for (const name of ['GIF animation', 'Video (WebM)', 'Current frame PNG', 'PNG frames ZIP']) {
+  for (const name of ['GIF animation', 'Video (WebM)', 'Current frame PNG', 'Transparent PNG', 'PNG frames ZIP', 'Transparent PNG frames ZIP']) {
     await expect(page.getByRole('button', { name, exact: true })).toBeVisible();
   }
-  await expect(page.getByRole('button', { name: 'Transparent PNG', exact: true })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'SVG artwork', exact: true })).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(page.locator('#export-menu')).toBeHidden();
 
+  const opaqueCorner = await page.evaluate(() => [...app.renderFrameToCtx(false, false).getContext('2d').getImageData(0, 0, 1, 1).data]);
+  expect(opaqueCorner).toEqual([239, 68, 68, 255]);
+  const transparentCorner = await page.evaluate(() => [...app.renderFrameToCtx(false, true).getContext('2d').getImageData(0, 0, 1, 1).data]);
+  expect(transparentCorner[3]).toBe(0);
+
   let downloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Open export options' }).click();
+  await page.getByRole('button', { name: 'Transparent PNG', exact: true }).click();
+  const transparentPngDownload = await downloadPromise;
+  expect(transparentPngDownload.suggestedFilename()).toBe('export-demo-frame-001-transparent.png');
+  const pngBytes = await readFile(await transparentPngDownload.path());
+  const pngPixels = await page.evaluate(async raw => {
+    const blob = new Blob([new Uint8Array(raw)], { type: 'image/png' });
+    const url = URL.createObjectURL(blob);
+    try {
+      const img = new Image();
+      await new Promise((resolve, reject) => { img.onload = resolve; img.onerror = reject; img.src = url; });
+      const canvas = document.createElement('canvas'); canvas.width = img.width; canvas.height = img.height;
+      const ctx = canvas.getContext('2d'); ctx.drawImage(img, 0, 0);
+      const fig = app.figures[0]; fig.updatePositions();
+      const head = fig.joints.find(j => j.id === 'neck');
+      return {
+        cornerAlpha: ctx.getImageData(0, 0, 1, 1).data[3],
+        figureAlpha: ctx.getImageData(Math.round(head.x), Math.round(head.y), 1, 1).data[3]
+      };
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }, [...pngBytes]);
+  expect(pngPixels).toEqual({ cornerAlpha: 0, figureAlpha: 255 });
+
+  downloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Open export options' }).click();
+  await page.getByRole('button', { name: 'Transparent PNG frames ZIP', exact: true }).click();
+  const transparentZipDownload = await downloadPromise;
+  expect(transparentZipDownload.suggestedFilename()).toBe('export-demo-transparent-png-frames.zip');
+  expect((await stat(await transparentZipDownload.path())).size).toBeGreaterThan(100);
+
+  downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Open export options' }).click();
   await page.getByRole('button', { name: 'PNG frames ZIP', exact: true }).click();
   const zipDownload = await downloadPromise;
@@ -600,7 +648,7 @@ test('elephant ear follows the selected colour while its white eye and rig survi
     return { body: sample('rump'), ear: sample('ear', -12), eye: sample('eye') };
   });
   for (const [hex, rgb] of [['#000000', [0, 0, 0]], ['#ef4444', [239, 68, 68]]]) {
-    await page.getByRole('button', { name: `Set figure color to ${hex}`, exact: true }).click();
+    await page.getByRole('button', { name: `Set figure colour to ${hex}`, exact: true }).click();
     expect(await pixels()).toEqual({ body: [...rgb, 255], ear: [...rgb, 255], eye: [255, 255, 255, 255] });
     expect(await geometry()).toEqual(before);
   }
@@ -1327,7 +1375,7 @@ test('compact top-bar actions remain reachable without horizontal scrolling', as
   await page.getByRole('button', { name: 'Open project and export actions' }).click();
   await expect(page.locator('#compact-actions-menu')).toBeVisible();
   await expect(page.locator('#compact-actions-toggle')).toHaveAttribute('aria-expanded', 'true');
-  for (const name of ['New project', 'Save project', 'Open project', 'Settings', 'Help and shortcuts', 'GIF animation', 'Video (WebM)', 'Current frame PNG', 'PNG frames ZIP']) {
+  for (const name of ['New project', 'Save project', 'Open project', 'Settings', 'Help and shortcuts', 'GIF animation', 'Video (WebM)', 'Current frame PNG', 'Transparent PNG', 'PNG frames ZIP', 'Transparent PNG frames ZIP']) {
     await expect(page.getByRole('button', { name, exact: true })).toBeVisible();
   }
   await page.getByRole('button', { name: 'Help and shortcuts', exact: true }).click();
@@ -1380,4 +1428,38 @@ test('runs with external network requests blocked and local GIF assets present',
   expect(download.suggestedFilename()).toBe('untitled-animation.gif');
   expect(externalRequests).toEqual([]);
   await context.close();
+});
+
+test('Settings provides canvas presets and editor uses consistent NZ spelling', async ({ page }) => {
+  await openEditor(page);
+  await expect(page.locator('#right-panel')).toContainText('Colour');
+  await expect(page.locator('#right-panel')).toContainText('More colours');
+  await expect(page.locator('#right-panel')).toContainText('Centre');
+
+  await page.getByRole('button', { name: 'Open figure designer' }).click();
+  await expect(page.locator('#builder-modal')).toContainText('Part Colour');
+  await page.getByRole('button', { name: 'Cancel' }).click();
+
+  await page.getByRole('button', { name: 'Open settings' }).click();
+  const settings = page.getByRole('dialog', { name: 'Settings' });
+  const classic = settings.locator('.size-preset[data-width="800"]');
+  const wide = settings.locator('.size-preset[data-width="1280"]');
+  const square = settings.locator('.size-preset[data-width="600"]');
+  const custom = settings.locator('.size-preset[data-custom="true"]');
+
+  await expect(classic).toHaveAttribute('aria-pressed', 'true');
+  await wide.click();
+  await expect(wide).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#canvas-w')).toHaveValue('1280');
+  await expect(page.locator('#canvas-h')).toHaveValue('720');
+  expect(await page.evaluate(() => ({ w: app.docWidth, h: app.docHeight }))).toEqual({ w: 1280, h: 720 });
+
+  await square.click();
+  await expect(square).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.evaluate(() => ({ w: app.docWidth, h: app.docHeight }))).toEqual({ w: 600, h: 600 });
+
+  await page.locator('#canvas-w').fill('900');
+  await page.locator('#canvas-w').dispatchEvent('change');
+  await expect(custom).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.evaluate(() => ({ w: app.docWidth, h: app.docHeight }))).toEqual({ w: 900, h: 600 });
 });

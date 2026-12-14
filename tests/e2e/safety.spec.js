@@ -21,36 +21,48 @@ async function clickNewFromFileMenu(page) {
   await page.getByRole('menuitem', { name: 'New animation…' }).click();
 }
 
-test('New offers to save a project file first when the animation is not saved as one', async ({ page }) => {
+test('New offers inline saving and lets students pick a stage size immediately after saving', async ({ page }) => {
   await openEditor(page);
   await editedProject(page, 'Robot dance');
   await clickNewFromFileMenu(page);
-  await expect(page.locator('#confirm-title')).toHaveText('Save your animation first?');
-  await expect(page.locator('#confirm-msg')).toContainText('"Robot dance" isn\'t saved as a project file yet');
-  await expect(page.locator('#confirm-ok')).toHaveText('Start new anyway');
+  const dialog = page.locator('#new-project-modal');
+  await expect(dialog).toBeVisible();
+  await expect(page.locator('#new-unsaved')).toBeVisible();
+  await expect(page.locator('#new-unsaved-title')).toContainText('“Robot dance” isn’t saved as a project file yet');
+  await expect(page.locator('#new-saved')).toBeHidden();
 
-  // Save file first downloads the project and keeps the work.
-  const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#confirm-alt').click()]);
+  // Saving from inside the dialog downloads the file, keeps the modal open, and updates status in place.
+  const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#new-save-file').click()]);
   expect(download.suggestedFilename()).toBe('robot-dance.stm');
+  await expect(dialog).toBeVisible();
+  await expect(page.locator('#new-unsaved')).toBeHidden();
+  await expect(page.locator('#new-saved')).toHaveText('Saved as a file. You can start a new animation.');
   expect(await page.evaluate(() => ({ name: app.projectName, x: app.frames[0][0].x }))).toEqual({ name: 'Robot dance', x: 111 });
 
-  // Now it is saved, New just checks, and the dialog has no second choice.
-  await clickNewFromFileMenu(page);
-  await expect(page.locator('#confirm-title')).toHaveText('New project?');
-  await expect(page.locator('#confirm-alt')).toBeHidden();
-  await page.locator('#confirm-ok').click();
-  expect(await page.evaluate(() => app.projectName)).toBe('Untitled animation');
+  // Clicking a preset inside the same still-open modal starts the new animation at that size.
+  await dialog.locator('[data-new-preset="wide"]').click();
+  await expect(dialog).toBeHidden();
+  expect(await page.evaluate(() => ({
+    name: app.projectName,
+    width: app.docWidth,
+    height: app.docHeight,
+    x: app.figures[0].x,
+    fileSaved: app.fileSaved
+  }))).toEqual({ name: 'Untitled animation', width: 1280, height: 720, x: 640, fileSaved: true });
 });
 
-test('cancelling New keeps the work, and a blank project needs no saving', async ({ page }) => {
+test('cancelling New keeps the work, and a blank project needs no saving warning', async ({ page }) => {
   await openEditor(page);
   await editedProject(page, 'Keep me');
   await clickNewFromFileMenu(page);
-  await page.locator('#confirm-cancel').click();
+  await page.locator('#new-project-cancel').click();
+  await expect(page.locator('#new-project-modal')).toBeHidden();
   expect(await page.evaluate(() => ({ name: app.projectName, x: app.frames[0][0].x }))).toEqual({ name: 'Keep me', x: 111 });
   await page.evaluate(() => app.newProject());
   await clickNewFromFileMenu(page);
-  await expect(page.locator('#confirm-title')).toHaveText('New project?');
+  await expect(page.locator('#new-project-modal')).toBeVisible();
+  await expect(page.locator('#new-unsaved')).toBeHidden();
+  await expect(page.locator('#new-saved')).toBeHidden();
 });
 
 test('the browser remembers across a reload that the animation is saved as a file', async ({ page }) => {
@@ -61,12 +73,12 @@ test('the browser remembers across a reload that the animation is saved as a fil
   await page.reload();
   await page.waitForFunction(() => window.app?.frames?.length > 0);
   await clickNewFromFileMenu(page);
-  await expect(page.locator('#confirm-title')).toHaveText('New project?');
-  await page.locator('#confirm-cancel').click();
+  await expect(page.locator('#new-unsaved')).toBeHidden();
+  await page.locator('#new-project-cancel').click();
   // Any change after saving counts as unsaved again.
   await page.evaluate(() => { app.saveState(); app.figures[0].x = 5; app.render(); });
   await clickNewFromFileMenu(page);
-  await expect(page.locator('#confirm-title')).toHaveText('Save your animation first?');
+  await expect(page.locator('#new-unsaved')).toBeVisible();
 });
 
 test('Undo after saving a file counts as a change', async ({ page }) => {
@@ -75,7 +87,7 @@ test('Undo after saving a file counts as a change', async ({ page }) => {
   await Promise.all([page.waitForEvent('download'), page.evaluate(() => app.saveProject())]);
   await page.evaluate(() => app.undo());
   await clickNewFromFileMenu(page);
-  await expect(page.locator('#confirm-title')).toHaveText('Save your animation first?');
+  await expect(page.locator('#new-unsaved')).toBeVisible();
 });
 
 test('Open offers to save the current animation first, then opens the chosen one', async ({ page }) => {

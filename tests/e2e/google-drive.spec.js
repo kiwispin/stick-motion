@@ -430,10 +430,14 @@ test('Open from Google Drive lists StickMotion files, warns on unsaved edits, op
   await expect(page.locator('#sm-toast')).toContainText('Saved cloud-hero.stm to Google Drive');
   expect(state.requests.some(r => r.method === 'PATCH' && r.pathname === '/upload/drive/v3/files/cloud-1')).toBe(true);
 
-  // New clears the Drive link
+  // New clears the Drive link (and supports saving to Drive inline first)
+  await page.evaluate(() => { app.saveState(); app.figures[0].x = 500; });
   await page.getByRole('button', { name: 'File', exact: true }).click();
   await page.getByRole('menuitem', { name: 'New animation…' }).click();
-  await page.locator('#confirm-ok').click();
+  await expect(page.locator('#new-unsaved')).toBeVisible();
+  await page.locator('#new-save-drive').click();
+  await expect(page.locator('#new-saved')).toHaveText('Saved to Google Drive. You can start a new animation.');
+  await page.locator('#new-project-modal [data-new-preset="classic"]').click();
   expect(await page.evaluate(() => app.driveFile)).toBeNull();
 });
 

@@ -135,3 +135,81 @@ test('middle-button pan works and zoom controls stay fixed and reachable', async
   await page.getByRole('button', { name: 'Zoom out' }).click();
   await expect(page.getByRole('button', { name: 'Zoom out' })).toBeVisible();
 });
+
+test('keyboard and Ctrl+wheel zoom shortcuts work and ignore text inputs', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await openEditor(page);
+
+  await page.keyboard.press('+');
+  expect(await page.evaluate(() => app.zoomLevel)).toBeCloseTo(1.1, 6);
+  await page.keyboard.press('-');
+  expect(await page.evaluate(() => app.zoomLevel)).toBeCloseTo(1.0, 6);
+
+  await page.evaluate(() => { app.applyCanvasSize(1280, 720); app.render(); });
+  await page.keyboard.press('0');
+  const fitZoom = await page.evaluate(() => app.zoomLevel);
+  expect(fitZoom).toBeLessThan(1.0);
+
+  // Ctrl+wheel over the canvas area zooms; plain wheel does not.
+  const areaBox = await page.locator('#canvas-area').boundingBox();
+  await page.mouse.move(areaBox.x + areaBox.width / 2, areaBox.y + areaBox.height / 2);
+  await page.mouse.wheel(0, -100);
+  expect(await page.evaluate(() => app.zoomLevel)).toBeCloseTo(fitZoom, 6);
+
+  await page.keyboard.down('Control');
+  await page.mouse.wheel(0, -100);
+  await page.keyboard.up('Control');
+  expect(await page.evaluate(() => app.zoomLevel)).toBeCloseTo(fitZoom + 0.1, 6);
+
+  // Typing +, -, 0 inside project name must not trigger zoom.
+  const zoomBeforeInput = await page.evaluate(() => app.zoomLevel);
+  await page.locator('#project-name').click();
+  await page.keyboard.press('End');
+  await page.keyboard.type('+-0');
+  expect(await page.evaluate(() => app.zoomLevel)).toBeCloseTo(zoomBeforeInput, 6);
+  await expect(page.locator('#project-name')).toHaveValue('Untitled animation+-0');
+});
+
+test('Tab, Escape, and zoom-pill button hide and restore panels on desktop without breaking mobile or focus navigation', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await openEditor(page);
+
+  await expect(page.locator('#panels-toggle')).toBeVisible();
+  await expect(page.locator('#right-panel')).toBeVisible();
+  await expect(page.locator('#timeline-track')).toBeVisible();
+  await expect(page.locator('#panels-show')).toBeHidden();
+
+  // Tab from document body hides panels while leaving playback bar visible.
+  await page.locator('#canvas-area').click();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('body')).toHaveClass(/panels-hidden/);
+  await expect(page.locator('#right-panel')).toBeHidden();
+  await expect(page.locator('#timeline-track')).toBeHidden();
+  await expect(page.locator('#playback-bar')).toBeVisible();
+  await expect(page.locator('#panels-show')).toBeVisible();
+  await expect(page.locator('#panels-toggle')).toHaveAttribute('aria-pressed', 'true');
+
+  // Escape restores panels.
+  await page.keyboard.press('Escape');
+  await expect(page.locator('body')).not.toHaveClass(/panels-hidden/);
+  await expect(page.locator('#right-panel')).toBeVisible();
+  await expect(page.locator('#timeline-track')).toBeVisible();
+  await expect(page.locator('#panels-show')).toBeHidden();
+
+  // Zoom pill toggle and floating Show panels button also toggle panels.
+  await page.locator('#panels-toggle').click();
+  await expect(page.locator('body')).toHaveClass(/panels-hidden/);
+  await page.locator('#panels-show').click();
+  await expect(page.locator('body')).not.toHaveClass(/panels-hidden/);
+
+  // Tab on a focused button moves focus instead of hiding panels.
+  await page.locator('#btn-play').focus();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('body')).not.toHaveClass(/panels-hidden/);
+
+  // Resizing down to compact/mobile automatically restores panelsHidden=false.
+  await page.locator('#panels-toggle').click();
+  await expect(page.locator('body')).toHaveClass(/panels-hidden/);
+  await page.setViewportSize({ width: 760, height: 900 });
+  await expect(page.locator('body')).not.toHaveClass(/panels-hidden/);
+});

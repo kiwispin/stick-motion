@@ -148,7 +148,11 @@ input[type=range]::-webkit-slider-thumb {
 
 /* Words and marks with fixed colours that are too pale on white. */
 [data-theme="light"] .export-menu-icon, [data-theme="light"] .file-menu-icon { color: var(--pencil); }
-[data-theme="light"] .stk-import-warning, [data-theme="light"] .drive-open-unsaved { border-color: #E2B04A; background: #FFF6E0; color: #6B4105; }
+[data-theme="light"] .stk-import-warning, [data-theme="light"] .drive-open-unsaved, [data-theme="light"] .new-unsaved { border-color: #E2B04A; background: #FFF6E0; color: #6B4105; }
+[data-theme="light"] .new-saved { color: var(--green); }
+[data-theme="light"] .size-preset[aria-pressed="true"] { background: var(--pencil-soft); border-color: var(--pencil); color: var(--pencil); box-shadow: inset 0 0 0 1px var(--pencil); }
+[data-theme="light"] .new-animation-option:hover { background: var(--pencil-soft); border-color: var(--pencil); }
+[data-theme="light"] #panels-show { box-shadow: var(--menu-shadow); }
 [data-theme="light"] .drive-open-error { color: var(--toast-error-text); }
 [data-theme="light"] #stk-import-warnings { color: #8A5300; }
 [data-theme="light"] #multi-badge { background: var(--pencil-soft); border-color: rgba(29, 78, 216, 0.3); color: var(--pencil); }
@@ -166,4 +170,4 @@ input[type=range]::-webkit-slider-thumb {
 [data-theme="light"] #sm-toast { background: var(--bg2) !important; box-shadow: var(--menu-shadow); }
 
 /* The custom colour dot keeps an outline, so a white figure colour still shows. */
-[data-theme="light"] #color-dot { border-color: rgba(29, 33, 37, 0.25) !important; }
+[data-theme="light"] #color-dot { box-shadow: 0 0 0 1.5px var(--bg2), 0 0 0 2.5px rgba(29, 33, 37, 0.25) !important; }
