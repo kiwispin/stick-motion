@@ -18,7 +18,7 @@ export default defineConfig({
   webServer: {
     command: 'node tests/static-server.mjs',
     port,
-    env: { PORT: String(port) },
+    env: { PORT: String(port), STICKMOTION_IGNORE_ENV_LOCAL: '1' },
     reuseExistingServer: true
   }
 });

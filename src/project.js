@@ -253,6 +253,7 @@ function projectData(state, frames, stkArtworks) {
     currentFrameIndex: state.currentFrameIndex,
     groups: state.groups,
     backgroundData: state.backgroundData,
+    ...(state.backgroundAsset ? { backgroundAsset: state.backgroundAsset } : {}),
     settings: {
       isLooping: state.isLooping,
       isSmooth: state.isSmooth,

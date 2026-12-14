@@ -341,7 +341,7 @@ test('the top bar fits without cutting anything off, down to the compact layout'
     });
     expect(overflow, `${width}px wide`).toBeLessThanOrEqual(0);
   }
-  // Folded buttons keep their names.
+  // The File menu button stays visible down to the compact layout.
   await page.setViewportSize({ width: 820, height: 800 });
-  await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'File', exact: true })).toBeVisible();
 });

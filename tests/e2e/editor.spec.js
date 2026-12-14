@@ -373,9 +373,10 @@ test('project handoff files use the student project name', async ({ page }) => {
   await openEditor(page);
   await page.evaluate(() => { app.newProject(); app.setProjectName('Rocket rehearsal'); });
   const projectDownload = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Save' }).click();
-  expect((await projectDownload).suggestedFilename()).toBe('rocket-rehearsal.json');
-  await expect(page.locator('#sm-toast')).toContainText('Saved rocket-rehearsal.json');
+  await page.getByRole('button', { name: 'File', exact: true }).click();
+  await page.getByRole('menuitem', { name: /Save project file/ }).click();
+  expect((await projectDownload).suggestedFilename()).toBe('rocket-rehearsal.stm');
+  await expect(page.locator('#sm-toast')).toContainText('Saved rocket-rehearsal.stm');
 
   const frameDownload = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Open export options' }).click();
@@ -1322,7 +1323,7 @@ test('compact top-bar actions remain reachable without horizontal scrolling', as
   });
   expect(layout.scrollWidth).toBeLessThanOrEqual(layout.clientWidth);
   await expect(page.getByRole('button', { name: 'Open project and export actions' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'New', exact: true })).toBeHidden();
+  await expect(page.getByRole('button', { name: 'File', exact: true })).toBeHidden();
   await page.getByRole('button', { name: 'Open project and export actions' }).click();
   await expect(page.locator('#compact-actions-menu')).toBeVisible();
   await expect(page.locator('#compact-actions-toggle')).toHaveAttribute('aria-expanded', 'true');

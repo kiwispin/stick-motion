@@ -2,7 +2,7 @@
 
 A browser-based stick-figure animator in the style of Pivot Animator, built for classroom use. Students pose figures, press Space to add frames, and export GIFs, WebM video or PNG frames. Everything runs in the browser: no accounts, no server, and no internet connection once the page has loaded.
 
-**Live site:** https://kiwispin.github.io/stick-motion/ (served by GitHub Pages from the `main` branch)
+**Live site:** https://kiwispin.github.io/stick-motion/ (deployed from the `main` branch via GitHub Actions)
 
 ## Run it locally
 
@@ -30,7 +30,7 @@ npm run test:e2e
 
 ## Deploy
 
-Pushing to `main` publishes to the live site within a minute or two. Deploy outside lesson time; students get the new version when they next open the app.
+Pushing to `main` runs `.github/workflows/ci-and-pages.yml` (unit tests, Playwright tests, and GitHub Pages deployment). Deploy outside lesson time; students get the new version when they next open the app.
 
 ## How it fits together
 
@@ -39,7 +39,10 @@ Pushing to `main` publishes to the live site within a minute or two. Deploy outs
 | `index.html` | The editor UI and the main `app` object (stage, timeline, playback, exports, dialogs) |
 | `src/models.js` | `Joint`, `Figure` and `FigureGroup`: figures are trees of joints posed by angle |
 | `src/project.js` | Project file format, validation and size limits |
-| `src/storage.js` | Autosave to IndexedDB (one current draft plus a backup slot for drafts that fail to reopen) |
+| `src/project-package.js` | Compressed `.stm` ZIP packaging and legacy `.json` reading |
+| `src/storage.js` | Autosave to IndexedDB (current draft, unreadable backup slot, and linked Google Drive file metadata) |
+| `src/google-drive.js`, `src/drive-config.js` | Optional direct browser-to-Google-Drive save/open (hidden until `GOOGLE_OAUTH_CLIENT_ID` is configured) |
+| `privacy.html`, `docs/GOOGLE_DRIVE_SETUP.md` | Privacy policy and Google Cloud OAuth setup guide for Drive saving |
 | `src/history.js` | Undo and redo |
 | `src/stk-import.js`, `src/stk-renderer.js` | Importing and drawing Pivot `.stk` figures |
 | `src/drag-controller.js`, `src/canvas-interaction.js`, `src/marquee.js` | Pointer hit-testing and dragging |
@@ -47,7 +50,7 @@ Pushing to `main` publishes to the live site within a minute or two. Deploy outs
 | `src/look.css` | The look shared with SketchMotion (colours, "on" style, tool names); remove its one `<link>` in `index.html` to return to the previous look |
 | `vendor/` | gif.js, bundled so exports work offline |
 
-Projects autosave in the browser that created them. Students can move work between devices with **Save** (downloads a `.json` project file) and **Open**. The app remembers whether the work, as it is, is saved in a project file, and New and Open offer to save one first when it isn't.
+Projects autosave in the browser that created them. Students can move work between devices with **File › Save project file** (downloads a compressed `.stm` project package) and **File › Open project file…** (opens `.stm` and legacy `.json` files), or **File › Save to Google Drive** / **Open from Google Drive…** when Google Drive is configured. The app remembers whether the work, as it is, is saved in a file or Drive, and New and Open offer to save first when it isn't.
 
 ## Notes for contributors
 

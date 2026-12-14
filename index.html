@@ -128,6 +128,55 @@
   .export-menu-item:hover, .export-menu-item:focus-visible { background: var(--bg4); }
   .export-menu-icon { width: 19px; color: #3b9cff; font-family: var(--mono); font-size: 12px; font-weight: 700; text-align: center; }
   .export-menu-divider { height: 1px; margin: 5px 3px; background: var(--border); }
+  .file-menu-wrap { position: relative; }
+  .file-menu {
+    display: none; position: absolute; top: calc(100% + 8px); left: 0; z-index: 230;
+    width: 274px; padding: 7px; border: 1px solid var(--border2); border-radius: 12px;
+    background: var(--bg2); box-shadow: 0 16px 36px rgba(0,0,0,0.48);
+  }
+  .file-menu.show { display: grid; gap: 2px; }
+  .file-menu-item { align-items: flex-start; min-height: 40px; }
+  .file-menu-icon { width: 19px; flex: 0 0 19px; color: #3b9cff; display: flex; align-items: center; justify-content: center; margin-top: 2px; }
+  .file-menu-text { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
+  .file-menu-text small { font-size: 11px; font-weight: 400; color: var(--text3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .file-menu-item:disabled { opacity: 0.55; cursor: wait; }
+  .file-drive-linked { display: flex; align-items: center; gap: 12px; padding: 2px 10px 7px 39px; font-size: 12px; }
+  .file-drive-linked a, .file-drive-linked button {
+    display: inline-flex; align-items: center; gap: 4px; background: none; border: 0; padding: 0;
+    color: var(--pencil, var(--accent)); font: inherit; cursor: pointer; text-decoration: none;
+  }
+  .file-drive-linked a:hover, .file-drive-linked button:hover,
+  .file-drive-linked a:focus-visible, .file-drive-linked button:focus-visible { text-decoration: underline; }
+  .file-drive-linked button:disabled { opacity: 0.55; cursor: default; text-decoration: none; }
+  .drive-only[hidden], .file-drive-linked[hidden], .drive-open-unsaved[hidden],
+  .drive-open-status[hidden], .drive-open-list[hidden], #drive-open-error-wrap[hidden],
+  #drive-open-refresh[hidden] { display: none; }
+  a.compact-menu-item { display: flex; align-items: center; text-decoration: none; }
+  #drive-open-modal .modal-box.drive-open-box { max-width: 480px; width: min(480px, calc(100vw - 32px)); text-align: left; }
+  .drive-open-sub { margin: 0 0 14px; font-size: 12px; color: var(--text3); }
+  .drive-open-unsaved {
+    margin: 0 0 14px; padding: 11px 13px; border: 1px solid rgba(245,158,11,0.55); border-radius: 9px;
+    background: rgba(245,158,11,0.1); color: #fbd38d; font-size: 12.5px; line-height: 1.45;
+  }
+  .drive-open-unsaved strong { display: block; margin-bottom: 2px; }
+  .drive-open-unsaved-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .drive-open-status { margin: 12px 0; font-size: 13px; color: var(--text2); line-height: 1.45; }
+  .drive-open-error { margin: 12px 0; font-size: 13px; color: #ff6961; line-height: 1.45; }
+  .drive-open-list { display: grid; gap: 6px; max-height: 300px; overflow-y: auto; margin: 8px 0 14px; }
+  .drive-file-row {
+    display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 10px 12px; border: 1px solid var(--border); border-radius: 9px;
+    background: var(--bg3); color: var(--text); font: inherit; font-size: 13px; text-align: left; cursor: pointer;
+  }
+  .drive-file-row:hover, .drive-file-row:focus-visible { border-color: var(--accent); background: var(--bg4); }
+  .drive-file-row:disabled { opacity: 0.6; cursor: wait; }
+  .drive-file-name { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .drive-file-meta { font-size: 11.5px; color: var(--text3); white-space: nowrap; flex: 0 0 auto; }
+  .drive-file-badge {
+    display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 999px;
+    font-size: 10.5px; font-weight: 600; background: var(--pencil-soft, rgba(59,130,246,0.16));
+    color: var(--pencil, var(--accent)); vertical-align: middle;
+  }
   .stk-import-box { width: min(620px, calc(100vw - 32px)); }
   .stk-import-warning { margin: 14px 0; padding: 10px 12px; border: 1px solid rgba(245,158,11,0.55); border-radius: 8px; background: rgba(245,158,11,0.1); color: #fbd38d; line-height: 1.45; }
   .stk-import-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin: 12px 0; }
@@ -782,11 +831,11 @@
     .pb-sep { margin: 0 4px; }
   }
 
-  /* Narrow windows: New, Save, Open and Import STK fold to their icons (their words stay for screen readers
-     and show as tips), so the top bar fits down to the compact layout. */
+  /* Narrow windows: tighten the header spacing so the File menu and controls fit down to the compact layout. */
   @media (min-width: 781px) and (max-width: 1000px) {
-    #topbar .top-btn { font-size: 0; gap: 0; padding: 6px 8px; }
-    .wordmark { margin-right: 12px; }
+    #topbar { padding: 0 10px; }
+    .top-divider { margin: 0 8px; }
+    .wordmark { margin-right: 10px; }
     .project-name-input { width: 116px; }
   }
 
@@ -804,7 +853,7 @@
   @media (max-width: 780px) {
     #topbar { height: 52px; padding: 0 8px; overflow: visible; }
     .wordmark { margin-right: 10px; }
-    #topbar > .top-divider, #topbar > .top-btn, #topbar > .project-name-input, #topbar > .storage-indicator,
+    #topbar > .top-divider, #topbar > .top-btn, #topbar > .file-menu-wrap, #topbar > .project-name-input, #topbar > .storage-indicator,
     #topbar > .top-spacer, #topbar > .top-icon-btn, #topbar > .export-btn, #topbar > .export-menu-wrap { display: none; }
     #compact-actions { display: block; position: relative; margin-left: auto; }
     #workspace { min-width: 0; }
@@ -865,28 +914,50 @@
 
   <div class="top-divider"></div>
 
-  <button class="top-btn" onclick="app.confirmNewProject()" title="New project">
-    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-    New
-  </button>
-  <button class="top-btn" onclick="app.saveProject()" title="Save a project file">
-    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-    Save
-  </button>
-  <button class="top-btn" onclick="document.getElementById('load-input').click()" title="Open a project file">
-    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>
-    Open
-  </button>
-  <input type="file" id="load-input" style="display:none" accept=".json" onchange="app.loadProject(this)">
-  <button class="top-btn" onclick="document.getElementById('stk-input').click()" title="Import a Pivot STK figure (Experimental)">
-    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
-    Import STK
-  </button>
+  <input id="project-name" class="project-name-input" type="text" maxlength="80" value="Untitled animation" aria-label="Project name" title="Project name" oninput="app.setProjectName(this.value)" onblur="app.finalizeProjectName()">
+
+  <div class="file-menu-wrap" id="file-menu-wrap">
+    <button class="top-btn" id="btn-file" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="file-menu" onclick="app.toggleFileMenu()" title="File actions">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>
+      File
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+    </button>
+    <div class="file-menu" id="file-menu" role="menu" aria-label="File">
+      <button class="export-menu-item file-menu-item" type="button" role="menuitem" onclick="app.runFileAction('new')">
+        <span class="file-menu-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+        <span class="file-menu-text"><span>New animation…</span></span>
+      </button>
+      <button class="export-menu-item file-menu-item" type="button" role="menuitem" onclick="app.runFileAction('open')">
+        <span class="file-menu-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg></span>
+        <span class="file-menu-text"><span>Open project file…</span></span>
+      </button>
+      <button class="export-menu-item file-menu-item" type="button" role="menuitem" onclick="app.runFileAction('save')">
+        <span class="file-menu-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>
+        <span class="file-menu-text"><span>Save project file</span><small>Keep a copy, or hand it in</small></span>
+      </button>
+      <button class="export-menu-item file-menu-item" type="button" role="menuitem" onclick="app.runFileAction('import-stk')">
+        <span class="file-menu-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></span>
+        <span class="file-menu-text"><span>Import STK figure…</span><small>Pivot figure (Experimental)</small></span>
+      </button>
+      <div class="export-menu-divider drive-only" id="file-drive-divider" role="separator" hidden></div>
+      <button class="export-menu-item file-menu-item drive-only" id="file-drive-save" type="button" role="menuitem" onclick="app.runFileAction('drive-save')" hidden>
+        <span class="file-menu-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 16l-4-4-4 4M12 12v9"/><path d="M20.39 18.39A5 5 0 0018 9h-1.26A8 8 0 103 16.3"/></svg></span>
+        <span class="file-menu-text"><span id="file-drive-save-label">Save to Google Drive</span><small id="file-drive-save-sub">My Drive › StickMotion</small></span>
+      </button>
+      <div class="file-drive-linked" id="file-drive-linked" hidden>
+        <a id="file-drive-view" href="#" target="_blank" rel="noopener noreferrer">View in Drive ↗</a>
+        <button type="button" id="file-drive-copy" onclick="app.runFileAction('drive-save-copy')">Save a copy</button>
+      </div>
+      <button class="export-menu-item file-menu-item drive-only" id="file-drive-open" type="button" role="menuitem" onclick="app.runFileAction('drive-open')" hidden>
+        <span class="file-menu-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 17l4 4 4-4M12 12v9"/><path d="M20.88 18.09A5 5 0 0018 9h-1.26A8 8 0 103 16.29"/></svg></span>
+        <span class="file-menu-text"><span>Open from Google Drive…</span><small>Projects saved by StickMotion</small></span>
+      </button>
+    </div>
+  </div>
+  <input type="file" id="load-input" style="display:none" accept=".stm,.json,application/json,application/zip,application/octet-stream" onchange="app.loadProject(this)">
   <input type="file" id="stk-input" style="display:none" accept=".stk,application/octet-stream" onchange="app.handleStkImportFile(this)">
 
   <div class="top-divider"></div>
-
-  <input id="project-name" class="project-name-input" type="text" maxlength="80" value="Untitled animation" aria-label="Project name" title="Project name" oninput="app.setProjectName(this.value)" onblur="app.finalizeProjectName()">
 
   <div class="storage-indicator" id="storage-indicator" title="Your work is saved in this browser">
     <div class="storage-dot"></div>
@@ -938,6 +1009,11 @@
       <button class="compact-menu-item" type="button" onclick="app.runCompactAction('save')">Save project</button>
       <button class="compact-menu-item" type="button" onclick="app.runCompactAction('open')">Open project</button>
       <button class="compact-menu-item" type="button" onclick="app.runCompactAction('import-stk')">Import STK (Experimental)</button>
+      <div class="compact-menu-divider drive-only" role="separator" hidden></div>
+      <button class="compact-menu-item drive-only" id="compact-drive-save" type="button" onclick="app.runCompactAction('drive-save')" hidden>Save to Google Drive</button>
+      <button class="compact-menu-item drive-only" id="compact-drive-copy" type="button" onclick="app.runCompactAction('drive-copy')" hidden>Save a copy to Drive</button>
+      <a class="compact-menu-item drive-only" id="compact-drive-view" href="#" target="_blank" rel="noopener noreferrer" hidden>View in Drive ↗</a>
+      <button class="compact-menu-item drive-only" id="compact-drive-open" type="button" onclick="app.runCompactAction('drive-open')" hidden>Open from Google Drive…</button>
       <div class="compact-menu-divider" role="separator"></div>
       <button class="compact-menu-item" type="button" onclick="app.runCompactAction('settings')">Settings</button>
       <button class="compact-menu-item" type="button" onclick="app.runCompactAction('help')">Help and shortcuts</button>
@@ -1305,7 +1381,35 @@
     <div class="modal-btns">
       <button class="modal-btn cancel" id="confirm-cancel" onclick="app.closeModal()">Cancel</button>
       <button class="modal-btn alt" id="confirm-alt" style="display:none" onclick="app.executeConfirmAlt()"></button>
+      <button class="modal-btn alt" id="confirm-drive" style="display:none" onclick="app.executeConfirmDrive()"></button>
       <button class="modal-btn confirm" id="confirm-ok" onclick="app.executeConfirm()">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- Open from Google Drive -->
+<div class="modal-overlay" id="drive-open-modal" role="dialog" aria-modal="true" aria-labelledby="drive-open-title">
+  <div class="modal-box drive-open-box">
+    <div class="modal-title" id="drive-open-title">Open from Google Drive</div>
+    <p class="drive-open-sub">My Drive › StickMotion</p>
+    <div class="drive-open-unsaved" id="drive-open-unsaved" hidden>
+      <strong id="drive-open-unsaved-title">This animation isn’t saved yet.</strong>
+      Opening another animation replaces it in this browser.
+      <div class="drive-open-unsaved-actions">
+        <button type="button" class="modal-btn alt" id="drive-open-save-file" onclick="app.saveProject()">Save project file first</button>
+        <button type="button" class="modal-btn cancel" id="drive-open-save-drive" onclick="app.saveProjectToDrive()">Save to Drive</button>
+      </div>
+    </div>
+    <p class="drive-open-status" id="drive-open-loading" hidden>Loading your animations from Google Drive…</p>
+    <div id="drive-open-error-wrap" hidden>
+      <p class="drive-open-error" id="drive-open-error" role="alert"></p>
+      <button type="button" class="modal-btn cancel" id="drive-open-retry" onclick="app.loadDriveProjectList()">Try again</button>
+    </div>
+    <p class="drive-open-status" id="drive-open-empty" hidden>No StickMotion animations found in Google Drive yet. Use <b>File › Save to Google Drive</b> to keep a copy in My Drive › StickMotion.</p>
+    <div class="drive-open-list" id="drive-open-list" hidden></div>
+    <div class="modal-btns">
+      <button type="button" class="modal-btn cancel" id="drive-open-refresh" onclick="app.loadDriveProjectList()" hidden>Refresh</button>
+      <button type="button" class="modal-btn cancel" id="drive-open-cancel" onclick="app.closeDriveOpenModal()">Cancel</button>
     </div>
   </div>
 </div>
@@ -1415,6 +1519,8 @@
   <div class="modal-box" style="max-width:480px">
     <div class="modal-title" id="whats-new-title">What's new in StickMotion</div>
     <div class="news-list">
+      <div class="news-item drive-only" hidden><strong>Save to Google Drive</strong><span>Save and open animations straight from your own <b>My Drive › StickMotion</b> folder in the <b>File</b> menu — no separate account needed. Later saves update the same file, or use <b>Save a copy</b> for a new version.</span></div>
+      <div class="news-item"><strong>A File menu and smaller .stm files</strong><span>New, Open, Save and Import STK now live under <b>File</b>, just like SketchMotion. Saved animations use the compact <b>.stm</b> format; older <b>.json</b> files still open as before.</span></div>
       <div class="news-item"><strong>Flip through your frames</strong><span>Drag along the bar above the frames. <kbd>A</kbd> adds a frame, <kbd>D</kbd> duplicates this one, <kbd>←</kbd> <kbd>→</kbd> step through them, and <kbd>Home</kbd> <kbd>End</kbd> jump to the ends.</span></div>
       <div class="news-item"><strong>See where a figure goes</strong><span>Turn on <b>Path</b> and select a figure: a dot shows where it is in each frame. Close dots are slow, far apart are fast. Drag a dot to move the figure in that frame, or click it to go there.</span></div>
       <div class="news-item"><strong>More onion skin</strong><span>The menu beside <b>Onion</b> shows more earlier frames, and later frames in blue.</span></div>
@@ -1530,7 +1636,10 @@ import { GIF_WARNING_FRAME_COUNT, MAX_BACKGROUND_DATA_LENGTH, MAX_FIGURES_PER_FR
 import { History } from './src/history.js';
 import { renderDocument } from './src/renderer.js';
 import { createGifSchedules, createFrameSchedule, createStoredZip, pickWebmMimeType } from './src/export-utils.js';
-import { readLegacyProject, readStoredProject, removeLegacyProject, writeStoredProject, writeUnreadableBackup } from './src/storage.js';
+import { readLegacyProject, readStoredDriveFile, readStoredProject, removeLegacyProject, writeStoredDriveFile, writeStoredProject, writeUnreadableBackup } from './src/storage.js';
+import { GOOGLE_CLIENT_ID } from './src/drive-config.js';
+import { buildProjectPackageBytes, isStmFileName, parseProjectPackageBytes } from './src/project-package.js';
+import { DRIVE_MULTIPART_LIMIT_BYTES, DRIVE_PROJECT_MIME, DriveError, downloadDriveProjectFile, driveFileViewUrl, formatDriveTimeAgo, listDriveProjectFiles, parseDriveFile, preloadGoogleIdentity, requestGoogleAccessToken, uploadProjectToDrive } from './src/google-drive.js';
 import { distanceToSegment, getCanvasPosition, getWrapperPosition, isPointInSpeechBubble } from './src/canvas-interaction.js';
 import { isMeaningfulMarquee } from './src/marquee.js';
 import { beginMarquee, endMarquee, findDragTarget, marqueeCanvasBounds, moveJointDrag, moveRootDrag, showMarqueeElement, updateCursor, updateMarqueeElement } from './src/drag-controller.js';
@@ -1539,7 +1648,7 @@ import { drawStkFigure, getStkArtworkBounds, loadStkPictures, onStkPicturesReady
 import { EASES, curvePoint, easeProgress } from './src/motion-curve.js';
 
 // Color palette
-const WHATS_NEW_VERSION = '2026-11-05';
+const WHATS_NEW_VERSION = '2026-12-14';
 // The easing choices for a frame's move to the next, as the panel and the frame badges show them.
 const EASE_HINTS = {
   even: 'The same speed all the way.',
@@ -1613,6 +1722,9 @@ const app={
   frameClipboard:null, // copied frames: {frames, delays}
   isEditingText:false,isEditingFrameDuration:false,
   fileSaved:false, // whether the animation, as it is now, is saved in a project file
+  lastSaveTarget:'file',pendingDriveAction:null,
+  driveClientId:String(GOOGLE_CLIENT_ID||'').trim(),driveToken:null,driveFile:null,driveBusy:false,driveOpenRequest:0,
+  driveMultipartLimitBytes:DRIVE_MULTIPART_LIMIT_BYTES,driveLinkQueue:Promise.resolve(),
   asyncExport:null,
   pendingStkImport:null,stkImportToken:0,
   marquee:{active:false,startX:0,startY:0,endX:0,endY:0},
@@ -1644,6 +1756,7 @@ const app={
     scrub.addEventListener('keydown',e=>this.handleFrameScrubKey(e));
     window.addEventListener('keydown',e=>{
       if(this.handleDialogKeydown(e))return;
+      if(e.key==='Escape'&&this.closeFileMenu()){e.preventDefault();document.getElementById('btn-file')?.focus();return;}
       if(e.key==='Escape'&&this.closeExportMenu()){e.preventDefault();return;}
       if(e.key==='Escape'&&this.closeOnionMenu()){e.preventDefault();document.getElementById('btn-onion-settings').focus();return;}
       if(e.key==='Escape'&&this.closeSmoothMenu()){e.preventDefault();document.getElementById('btn-smooth-settings').focus();return;}
@@ -1681,6 +1794,7 @@ const app={
       if(e.key==='Delete'||e.key==='Backspace'){if(this._getSelectedFigureIds().length)this.deleteSelectedFigure();}
     });
     document.addEventListener('pointerdown',e=>{
+      const fileWrap=document.getElementById('file-menu-wrap');if(fileWrap&&!fileWrap.contains(e.target))this.closeFileMenu();
       const actions=document.getElementById('compact-actions');if(actions&&!actions.contains(e.target))this.closeCompactActions();
       const exports=document.getElementById('export-menu-wrap');if(exports&&!exports.contains(e.target))this.closeExportMenu();
       if(!e.target.closest?.('#onion-menu,#btn-onion-settings'))this.closeOnionMenu();
@@ -1691,6 +1805,7 @@ const app={
     this.updateCanvasLayout();this.centerStage();
     if(this.frames.length===0)this.render();
     this.updateToggleControls();
+    this.syncDriveUI();
     if(restored)this.showToast('Recovered your last draft');else if(this.unreadableDraft)this.showUnreadableDraftNotice();else this.showWelcomeIfNeeded();
     this.updateWhatsNewDot();
     this.watchOtherTabs();
@@ -1711,9 +1826,37 @@ const app={
     });
   },
 
+  toggleFileMenu(){
+    const menu=document.getElementById('file-menu');if(!menu)return;
+    const isOpen=!menu.classList.contains('show');
+    if(isOpen){
+      this.closeExportMenu();this.closeCompactActions();this.closeOnionMenu();this.closeSmoothMenu();
+      this.syncDriveUI();
+      if(this.isDriveConfigured())preloadGoogleIdentity().catch(()=>{});
+    }
+    menu.classList.toggle('show',isOpen);
+    document.getElementById('btn-file').setAttribute('aria-expanded',String(isOpen));
+    if(isOpen)menu.querySelector('button:not([hidden])')?.focus();
+  },
+  closeFileMenu(){
+    const menu=document.getElementById('file-menu');if(!menu||!menu.classList.contains('show'))return false;
+    menu.classList.remove('show');document.getElementById('btn-file').setAttribute('aria-expanded','false');return true;
+  },
+  runFileAction(action){
+    this.closeFileMenu();
+    if(action==='new')this.confirmNewProject();
+    else if(action==='open')document.getElementById('load-input').click();
+    else if(action==='save')this.saveProject();
+    else if(action==='import-stk')document.getElementById('stk-input').click();
+    else if(action==='drive-save')this.saveProjectToDrive();
+    else if(action==='drive-save-copy')this.saveProjectToDrive({saveAsCopy:true});
+    else if(action==='drive-open')this.openDriveOpenModal();
+  },
   toggleExportMenu(){
     const menu=document.getElementById('export-menu');
-    const isOpen=menu.classList.toggle('show');
+    const isOpen=!menu.classList.contains('show');
+    if(isOpen)this.closeFileMenu();
+    menu.classList.toggle('show',isOpen);
     document.getElementById('btn-export').setAttribute('aria-expanded',String(isOpen));
     if(isOpen)menu.querySelector('button')?.focus();
   },
@@ -1782,9 +1925,14 @@ const app={
   },
   toggleCompactActions(){
     const menu=document.getElementById('compact-actions-menu');
-    const isOpen=menu.classList.toggle('show');
+    const isOpen=!menu.classList.contains('show');
+    if(isOpen){
+      this.closeFileMenu();this.syncDriveUI();
+      if(this.isDriveConfigured())preloadGoogleIdentity().catch(()=>{});
+    }
+    menu.classList.toggle('show',isOpen);
     document.getElementById('compact-actions-toggle').setAttribute('aria-expanded',String(isOpen));
-    if(isOpen)menu.querySelector('button')?.focus();
+    if(isOpen)menu.querySelector('button:not([hidden])')?.focus();
   },
   closeCompactActions(){
     const menu=document.getElementById('compact-actions-menu');if(!menu||!menu.classList.contains('show'))return false;
@@ -1797,6 +1945,9 @@ const app={
     else if(action==='save')this.saveProject();
     else if(action==='open')document.getElementById('load-input').click();
     else if(action==='import-stk')document.getElementById('stk-input').click();
+    else if(action==='drive-save')this.saveProjectToDrive();
+    else if(action==='drive-copy')this.saveProjectToDrive({saveAsCopy:true});
+    else if(action==='drive-open')this.openDriveOpenModal();
     else if(action==='settings')this.openSettings();
     else if(action==='help')this.openHelp();
     else if(action==='whats-new')this.openWhatsNew();
@@ -1925,14 +2076,24 @@ const app={
     let data=null;
     try{
       data=await readStoredProject();
+      const fromIndexedDb=Boolean(data);
       if(!data){
         data=readLegacyProject();
         if(data){await writeStoredProject(data);removeLegacyProject();}
       }
-      if(!data)return false;
-      this.applyProjectData(JSON.parse(data));this.updateSaveStatus('Recovered draft');return true;
+      if(!data){this.driveFile=null;this.lastSaveTarget='file';return false;}
+      this.applyProjectData(JSON.parse(data));
+      if(fromIndexedDb){
+        const storedDrive=await readStoredDriveFile().catch(()=>null);
+        this.driveFile=parseDriveFile(storedDrive);
+        this.lastSaveTarget=(this.fileSaved&&this.driveFile)?'drive':'file';
+      }else{
+        this.driveFile=null;this.lastSaveTarget='file';
+      }
+      this.updateSaveStatus('Recovered draft');return true;
     }catch(e){
       console.error(e);
+      this.driveFile=null;this.lastSaveTarget='file';
       if(data)await this.preserveUnreadableDraft(data);
       return false;
     }
@@ -2093,7 +2254,7 @@ const app={
   },
   handleDialogKeydown(e){
     const dialog=document.querySelector('.modal-overlay.show[role="dialog"]');if(!dialog)return false;
-    if(e.key==='Escape'){e.preventDefault();if(dialog.id==='confirm-modal')this.closeModal();else if(dialog.id==='gif-warning-modal')this.closeGifWarning();else if(dialog.id==='settings-modal')this.closeSettings();else if(dialog.id==='library-modal')this.closeLibrary();else if(dialog.id==='builder-modal')builder.close();else if(dialog.id==='help-modal')this.closeHelp();else if(dialog.id==='whats-new-modal')this.closeWhatsNew();else if(dialog.id==='welcome-modal')this.closeWelcome();else if(dialog.id==='loading-modal')this.cancelActiveExport();else if(dialog.id==='stk-import-modal')this.cancelStkImport();return true;}
+    if(e.key==='Escape'){e.preventDefault();if(dialog.id==='confirm-modal')this.closeModal();else if(dialog.id==='drive-open-modal')this.closeDriveOpenModal();else if(dialog.id==='gif-warning-modal')this.closeGifWarning();else if(dialog.id==='settings-modal')this.closeSettings();else if(dialog.id==='library-modal')this.closeLibrary();else if(dialog.id==='builder-modal')builder.close();else if(dialog.id==='help-modal')this.closeHelp();else if(dialog.id==='whats-new-modal')this.closeWhatsNew();else if(dialog.id==='welcome-modal')this.closeWelcome();else if(dialog.id==='loading-modal')this.cancelActiveExport();else if(dialog.id==='stk-import-modal')this.cancelStkImport();return true;}
     if(e.key==='Tab'){
       const items=this.getDialogFocusable(dialog);if(items.length){const first=items[0],last=items[items.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}
     }
@@ -2103,11 +2264,13 @@ const app={
   showModal(t,m,a,labels={}){
     document.getElementById('confirm-title').innerText=t;document.getElementById('confirm-msg').innerText=m;document.getElementById('confirm-ok').innerText=labels.confirm||'Confirm';document.getElementById('confirm-cancel').innerText=labels.cancel||'Cancel';
     const alt=document.getElementById('confirm-alt');alt.innerText=labels.alt||'';alt.style.display=labels.alt?'':'none';
-    this.pendingAction=a;this.pendingAltAction=labels.alt?labels.altAction:null;this.openDialog('confirm-modal','#confirm-cancel');
+    const drv=document.getElementById('confirm-drive');if(drv){drv.innerText=labels.drive||'';drv.style.display=labels.drive?'':'none';drv.disabled=this.driveBusy;}
+    this.pendingAction=a;this.pendingAltAction=labels.alt?labels.altAction:null;this.pendingDriveAction=labels.drive?labels.driveAction:null;this.openDialog('confirm-modal','#confirm-cancel');
   },
-  closeModal(){this.closeDialog('confirm-modal');this.pendingAction=null;this.pendingAltAction=null;},
+  closeModal(){this.closeDialog('confirm-modal');this.pendingAction=null;this.pendingAltAction=null;this.pendingDriveAction=null;},
   executeConfirm(){if(this.pendingAction)this.pendingAction();this.closeModal();},
   executeConfirmAlt(){if(this.pendingAltAction)this.pendingAltAction();this.closeModal();},
+  executeConfirmDrive(){if(this.pendingDriveAction)this.pendingDriveAction();this.closeModal();},
   shouldWarnForGif(){return this.frames.length>GIF_WARNING_FRAME_COUNT;},
   videoExportSupported(){
     const canvas=document.createElement('canvas');
@@ -2160,8 +2323,14 @@ const app={
   // New replaces the only copy in this browser, so it offers to save a project file first when there isn't one.
   confirmNewProject(){
     const start=()=>{this.newProject();this.showToast('New project started');};
-    if(this.fileSaved){this.showModal('New project?',`Start a blank animation? "${this.projectName}" is saved as a file, so you can open it again later.`,start,{confirm:'Start new'});return;}
-    this.showModal('Save your animation first?',`"${this.projectName}" isn't saved as a project file yet. Starting a new animation replaces it in this browser, and Undo can't bring it back.`,start,{confirm:'Start new anyway',alt:'Save file first',altAction:()=>this.saveProject()});
+    if(this.fileSaved){
+      const savedWhere=(this.lastSaveTarget==='drive'&&this.driveFile)?`saved to Google Drive (${this.driveFile.fileName})`:'saved as a file';
+      this.showModal('New project?',`Start a blank animation? "${this.projectName}" is ${savedWhere}, so you can open it again later.`,start,{confirm:'Start new'});
+      return;
+    }
+    const labels={confirm:'Start new anyway',alt:'Save file first',altAction:()=>this.saveProject()};
+    if(this.isDriveConfigured()){labels.drive='Save to Drive';labels.driveAction=()=>this.saveProjectToDrive();}
+    this.showModal('Save your animation first?',`"${this.projectName}" isn't saved as a project file yet. Starting a new animation replaces it in this browser, and Undo can't bring it back.`,start,labels);
   },
 
   newProject(){
@@ -2173,6 +2342,8 @@ const app={
     this.selectedFigureIds.clear();
     document.getElementById('canvas-w').value=800;document.getElementById('canvas-h').value=500;
     this.setCanvasSize();this.addFigure();this.render();this.updateTimeline();this.updateGroupsPanel();this.centerStage();
+    this.lastSaveTarget='file';
+    this.setDriveFile(null);
     this.fileSaved=true; // a blank animation has nothing to lose
     this.saveLocal();
   },
@@ -2741,7 +2912,7 @@ const app={
         background:var(--bg4);border:1px solid var(--border2);color:var(--text);
         font-family:var(--font);font-size:12px;font-weight:500;
         padding:7px 14px;border-radius:8px;pointer-events:none;
-        opacity:0;transition:opacity 0.15s;z-index:9999;white-space:nowrap;`;
+        opacity:0;transition:opacity 0.15s;z-index:9999;max-width:min(520px,calc(100vw - 32px));text-align:center;`;
       document.body.appendChild(t);
     }
     const isError=type==='error';t.setAttribute('aria-live',isError?'assertive':'polite');
@@ -3075,34 +3246,199 @@ const app={
   },
   updateFps(v){this.fps=parseInt(v);document.getElementById('fps-val').innerText=v;this.fileSaved=false;this.saveLocal();},
   projectFilename(){return this.projectName.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'stickmotion-project';},
-  saveProject(){
-    this.commitActiveFrame();this.fileSaved=true;
-    const b=new Blob([serializeProjectJson(this)],{type:'application/json'});
-    const filename=this.projectFilename()+'.json';
-    const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=filename;a.click();
-    setTimeout(()=>URL.revokeObjectURL(u),1000);this.showToast(`Saved ${filename}`);
-    this.saveLocal(); // remember, across reloads, that this version is saved as a file
+  async saveProject(){
+    try{
+      this.commitActiveFrame();
+      const bytes=await buildProjectPackageBytes(this);
+      const b=new Blob([bytes],{type:DRIVE_PROJECT_MIME});
+      const filename=this.projectFilename()+'.stm';
+      this.downloadBlob(b,filename);
+      this.fileSaved=true;this.lastSaveTarget='file';
+      this.updateDriveOpenWarning();
+      this.showToast(`Saved ${filename}`);
+      this.saveLocal(); // remember, across reloads, that this version is saved as a file
+      return true;
+    }catch(err){
+      console.error(err);
+      this.showToast('Could not save project file.','error');
+      return false;
+    }
   },
-  loadProject(i){
+  async loadProject(i){
     if(!i.files||!i.files[0])return;
     const file=i.files[0];
     if(file.size>MAX_PROJECT_FILE_BYTES){this.showToast('This project file is too large to open (maximum 25 MB).','error');i.value='';return;}
-    const r=new FileReader();
-    r.onload=e=>{
-      // Validate first, then ask: opening replaces the current animation and clears Undo.
-      let data,incoming;
-      try{data=JSON.parse(e.target.result);incoming=this.normaliseProject(data).name;}
-      catch(err){console.error(err);this.showToast('This project file could not be opened.','error');return;}
-      finally{i.value='';}
-      if(this.fileSaved){this.showModal('Open project?',`Opening "${incoming}" replaces "${this.projectName}" in this browser. "${this.projectName}" is saved as a file, so you can open it again later.`,()=>this.openProjectData(data),{confirm:'Open project',cancel:'Cancel'});return;}
-      this.showModal('Open project?',`Opening "${incoming}" replaces "${this.projectName}", which isn't saved as a project file yet.`,()=>this.openProjectData(data),{confirm:'Open without saving',cancel:'Cancel',alt:'Save mine, then open',altAction:()=>{this.saveProject();this.openProjectData(data);}});
-    };
-    r.onerror=()=>{this.showToast('This project file could not be read.','error');i.value='';};r.readAsText(file);
+    let data,incoming;
+    try{
+      const buf=await file.arrayBuffer();
+      data=await parseProjectPackageBytes(buf);
+      incoming=this.normaliseProject(data).name;
+    }catch(err){
+      console.error(err);
+      this.showToast(err?.message?.includes('too large')?err.message:'This project file could not be opened.','error');
+      return;
+    }finally{i.value='';}
+    if(this.fileSaved){
+      const savedWhere=(this.lastSaveTarget==='drive'&&this.driveFile)?`saved to Google Drive (${this.driveFile.fileName})`:'saved as a file';
+      this.showModal('Open project?',`Opening "${incoming}" replaces "${this.projectName}" in this browser. "${this.projectName}" is ${savedWhere}, so you can open it again later.`,()=>this.openProjectData(data),{confirm:'Open project',cancel:'Cancel'});
+      return;
+    }
+    const labels={confirm:'Open without saving',cancel:'Cancel',alt:'Save mine, then open',altAction:async()=>{if(await this.saveProject())this.openProjectData(data);}};
+    if(this.isDriveConfigured()){labels.drive='Save to Drive, then open';labels.driveAction=async()=>{if(await this.saveProjectToDrive())this.openProjectData(data);};}
+    this.showModal('Open project?',`Opening "${incoming}" replaces "${this.projectName}", which isn't saved as a project file yet.`,()=>this.openProjectData(data),labels);
   },
-  openProjectData(data){
+  openProjectData(data,options={}){
     this.invalidateStkImport();this.stop();
-    try{this.applyProjectData(data);this.history.clear();this.fileSaved=true;this.saveLocal();this.showToast(`Opened ${this.projectName}`);}
-    catch(err){console.error(err);this.showToast('This project file could not be opened.','error');}
+    try{
+      this.applyProjectData(data);this.history.clear();this.fileSaved=true;
+      this.lastSaveTarget=options.saveTarget||'file';
+      this.setDriveFile(options.driveFile??null);
+      this.saveLocal();
+      this.showToast(options.toast||`Opened ${this.projectName}`);
+      return true;
+    }catch(err){console.error(err);this.showToast('This project file could not be opened.','error');return false;}
+  },
+  isDriveConfigured(){return Boolean(this.driveClientId&&window.location.protocol!=='file:');},
+  setDriveClientId(clientId){this.driveClientId=String(clientId||'').trim();this.driveToken=null;this.syncDriveUI();},
+  clearDriveToken(){this.driveToken=null;},
+  setDriveFile(next){
+    this.driveFile=parseDriveFile(next);this.syncDriveUI();
+    if(this.autosavePaused)return this.driveLinkQueue;
+    const value=this.driveFile;
+    this.driveLinkQueue=this.driveLinkQueue.then(()=>writeStoredDriveFile(value)).catch(err=>console.warn('Could not store Drive link.',err));
+    return this.driveLinkQueue;
+  },
+  async requestDriveAccessToken(){
+    if(!this.isDriveConfigured())throw new DriveError('not-configured','Google Drive saving isn’t set up for this build yet.');
+    if(this.driveToken&&this.driveToken.expiresAt-30_000>Date.now())return this.driveToken.token;
+    const tokenInfo=await requestGoogleAccessToken(this.driveClientId);
+    this.driveToken=tokenInfo;
+    return tokenInfo.token;
+  },
+  syncDriveUI(){
+    const configured=this.isDriveConfigured();
+    document.querySelectorAll('.drive-only').forEach(el=>{el.hidden=!configured;});
+    const sub=document.getElementById('file-drive-save-sub');
+    if(sub){
+      if(this.driveBusy)sub.textContent='Saving…';
+      else if(this.driveFile){const when=formatDriveTimeAgo(this.driveFile.savedAt);sub.textContent=when?`Saved ${when} · ${this.driveFile.fileName}`:this.driveFile.fileName;}
+      else sub.textContent='My Drive › StickMotion';
+    }
+    ['file-drive-save','file-drive-copy','compact-drive-save','compact-drive-copy','drive-open-save-drive','confirm-drive'].forEach(id=>{
+      const el=document.getElementById(id);if(el)el.disabled=this.driveBusy;
+    });
+    const linked=Boolean(configured&&this.driveFile);
+    const linkedRow=document.getElementById('file-drive-linked');if(linkedRow)linkedRow.hidden=!linked;
+    const compactCopy=document.getElementById('compact-drive-copy');if(compactCopy)compactCopy.hidden=!linked;
+    const compactView=document.getElementById('compact-drive-view');if(compactView)compactView.hidden=!linked;
+    if(this.driveFile){
+      const url=driveFileViewUrl(this.driveFile.fileId);
+      const viewLink=document.getElementById('file-drive-view');if(viewLink)viewLink.href=url;
+      if(compactView)compactView.href=url;
+    }
+  },
+  async saveProjectToDrive({saveAsCopy=false}={}){
+    if(this.driveBusy)return false;
+    if(!this.isDriveConfigured()){this.showToast('Google Drive saving isn’t set up for this build yet.','error');return false;}
+    this.driveBusy=true;this.syncDriveUI();
+    try{
+      // Request access before any async packaging work so the click still counts as a user gesture.
+      const token=await this.requestDriveAccessToken();
+      if(this.isPlaying)this.stop();
+      this.commitActiveFrame();
+      const fileName=this.projectFilename()+'.stm';
+      const bodyBytes=await buildProjectPackageBytes(this);
+      const canPatchExisting=!saveAsCopy&&this.driveFile?.fileId&&isStmFileName(this.driveFile.fileName);
+      const result=await uploadProjectToDrive(token,{
+        fileName,bodyBytes,mimeType:DRIVE_PROJECT_MIME,
+        existingFileId:canPatchExisting?this.driveFile.fileId:null,
+        multipartLimitBytes:this.driveMultipartLimitBytes,
+        onUnauthorized:()=>this.clearDriveToken()
+      });
+      this.fileSaved=true;this.lastSaveTarget='drive';
+      await this.setDriveFile({fileId:result.fileId,fileName:result.fileName,savedAt:Date.now()});
+      this.saveLocal();
+      this.updateDriveOpenWarning();
+      const msg=saveAsCopy?`Saved a copy of ${result.fileName} to Google Drive`
+        :result.replacedMissingFile?`Drive file was missing — saved ${result.fileName} as a new file`
+        :`Saved ${result.fileName} to Google Drive`;
+      this.showToast(msg);
+      return true;
+    }catch(err){
+      const msg=err instanceof DriveError?err.message:'Could not save to Google Drive — use Save project file';
+      this.showToast(msg,'error');
+      return false;
+    }finally{this.driveBusy=false;this.syncDriveUI();}
+  },
+  updateDriveOpenWarning(){
+    const warning=document.getElementById('drive-open-unsaved');if(!warning)return;
+    warning.hidden=this.fileSaved;
+    const title=document.getElementById('drive-open-unsaved-title');
+    if(title)title.textContent=`“${this.projectName||'Untitled animation'}” isn’t saved yet.`;
+  },
+  openDriveOpenModal(){
+    if(!this.isDriveConfigured())return;
+    this.updateDriveOpenWarning();
+    this.openDialog('drive-open-modal','#drive-open-cancel');
+    this.loadDriveProjectList();
+  },
+  closeDriveOpenModal(){this.driveOpenRequest+=1;this.closeDialog('drive-open-modal');},
+  async loadDriveProjectList(){
+    const req=++this.driveOpenRequest;
+    const loading=document.getElementById('drive-open-loading'),errorWrap=document.getElementById('drive-open-error-wrap'),errorText=document.getElementById('drive-open-error'),empty=document.getElementById('drive-open-empty'),list=document.getElementById('drive-open-list'),refresh=document.getElementById('drive-open-refresh');
+    if(loading)loading.hidden=false;if(errorWrap)errorWrap.hidden=true;if(empty)empty.hidden=true;
+    if(list){list.hidden=true;list.textContent='';}if(refresh)refresh.hidden=true;
+    try{
+      const token=await this.requestDriveAccessToken();
+      const files=await listDriveProjectFiles(token,{onUnauthorized:()=>this.clearDriveToken()});
+      if(req!==this.driveOpenRequest)return;
+      if(loading)loading.hidden=true;if(refresh)refresh.hidden=false;
+      if(!files.length){if(empty)empty.hidden=false;return;}
+      if(list){
+        files.forEach(file=>{
+          const row=document.createElement('button');row.type='button';row.className='drive-file-row';
+          const nameSpan=document.createElement('span');nameSpan.className='drive-file-name';nameSpan.textContent=file.fileName;
+          if(this.driveFile&&file.fileId===this.driveFile.fileId){
+            const badge=document.createElement('span');badge.className='drive-file-badge';badge.textContent='Current';
+            nameSpan.append(' ',badge);
+          }
+          const metaSpan=document.createElement('span');metaSpan.className='drive-file-meta';metaSpan.textContent=formatDriveTimeAgo(file.modifiedAt);
+          row.append(nameSpan,metaSpan);
+          row.addEventListener('click',()=>this.openProjectFromDrive(file,row,metaSpan,req));
+          list.appendChild(row);
+        });
+        list.hidden=false;
+      }
+    }catch(err){
+      if(req!==this.driveOpenRequest)return;
+      if(loading)loading.hidden=true;if(refresh)refresh.hidden=false;
+      if(errorText)errorText.textContent=err instanceof DriveError?err.message:'Could not load files from Google Drive';
+      if(errorWrap)errorWrap.hidden=false;
+    }
+  },
+  async openProjectFromDrive(file,rowEl,metaSpan,req){
+    const list=document.getElementById('drive-open-list'),errorWrap=document.getElementById('drive-open-error-wrap'),errorText=document.getElementById('drive-open-error');
+    const rows=list?[...list.querySelectorAll('.drive-file-row')]:[];
+    const prevMeta=metaSpan?metaSpan.textContent:'';
+    rows.forEach(row=>{row.disabled=true;});
+    if(metaSpan)metaSpan.textContent='Opening…';
+    if(errorWrap)errorWrap.hidden=true;
+    try{
+      const token=await this.requestDriveAccessToken();
+      const bytes=await downloadDriveProjectFile(token,file.fileId,{maxBytes:MAX_PROJECT_FILE_BYTES,onUnauthorized:()=>this.clearDriveToken()});
+      if(req!==this.driveOpenRequest)return;
+      const data=await parseProjectPackageBytes(bytes);
+      this.normaliseProject(data);
+      const linkFile=isStmFileName(file.fileName)?{fileId:file.fileId,fileName:file.fileName,savedAt:file.modifiedAt||Date.now()}:null;
+      if(!this.openProjectData(data,{driveFile:linkFile,saveTarget:linkFile?'drive':'file',toast:`Opened ${file.fileName} from Google Drive`}))throw new Error('This Google Drive file is not a valid StickMotion project');
+      this.closeDriveOpenModal();
+    }catch(err){
+      if(req!==this.driveOpenRequest)return;
+      rows.forEach(row=>{row.disabled=false;});
+      if(metaSpan)metaSpan.textContent=prevMeta;
+      if(errorText)errorText.textContent=err instanceof DriveError?err.message:err instanceof SyntaxError?'This Google Drive file is not a valid StickMotion project':(err?.message||'Could not open this Google Drive file');
+      if(errorWrap)errorWrap.hidden=false;
+    }
   },
 
   downloadBlob(blob,name){

@@ -2,6 +2,7 @@ const DATABASE_NAME = 'stickmotion';
 const DATABASE_VERSION = 1;
 const STORE_NAME = 'projects';
 const CURRENT_PROJECT_KEY = 'current';
+const DRIVE_FILE_KEY = 'drive-file';
 const UNREADABLE_BACKUP_KEY = 'unreadable-backup';
 const LEGACY_PROJECT_KEY = 'stickmotion_data';
 
@@ -73,6 +74,14 @@ export function readStoredProject() {
 
 export function writeStoredProject(payload) {
   return runRequest('readwrite', store => store.put(payload, CURRENT_PROJECT_KEY));
+}
+
+export function readStoredDriveFile() {
+  return runRequest('readonly', store => store.get(DRIVE_FILE_KEY));
+}
+
+export function writeStoredDriveFile(payload) {
+  return runRequest('readwrite', store => store.put(payload ?? null, DRIVE_FILE_KEY));
 }
 
 // Keeps a draft that failed to reopen, so the next autosave cannot destroy it.

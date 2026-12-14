@@ -83,9 +83,9 @@ test('autosave writes exactly the plain project JSON through many edits, and a r
       ['undo twice', () => { app.undo(); app.undo(); }],
       ['redo', () => app.redo()],
       ['clear background', () => app.clearBackgroundImage()],
-      ['download project file', () => { app.saveProject(); }]
+      ['download project file', async () => { await app.saveProject(); }]
     ];
-    for (const [label, edit] of edits) { edit(); await check(label); }
+    for (const [label, edit] of edits) { await edit(); await check(label); }
     return { mismatches, checks, frames: app.frames.length, saved: await readStoredProject() };
   }, PIXEL);
   expect(result.mismatches).toEqual([]);
@@ -119,19 +119,28 @@ test('autosave writes exactly the plain project JSON through many edits, and a r
   expect(errors).toEqual([]);
 });
 
-test('a downloaded project file is the same text as the plain project JSON', async ({ page }) => {
+test('a downloaded .stm project file unpacks to the exact plain project JSON', async ({ page }) => {
   await openCleanEditor(page);
   await page.locator('#stk-input').setInputFiles({ name: 'curved.stk', mimeType: 'application/octet-stream', buffer: curvedFixture() });
   await expect(page.locator('#stk-import-insert')).toBeEnabled();
   await page.locator('#stk-import-insert').click();
   await page.evaluate(() => { app.addFigure(); app.addFrame(); app.selectFigure(app.figures.find(f => f.stkArtwork)); app.flipFigure(); });
-  const download = page.waitForEvent('download');
+  const downloadPromise = page.waitForEvent('download');
   await page.evaluate(() => app.saveProject());
-  const file = await (await download).createReadStream();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe('untitled-animation.stm');
+  const file = await download.createReadStream();
   const chunks = [];
   for await (const chunk of file) chunks.push(chunk);
-  const text = Buffer.concat(chunks).toString('utf8');
-  const expected = await page.evaluate(async () => { const { serializeProject } = await import('/src/project.js'); app.commitActiveFrame(); return JSON.stringify(serializeProject(app)); });
-  expect(text).toBe(expected);
-  expect(Object.keys(JSON.parse(text).stkArtworks)).toEqual(['stk1', 'stk2']);
+  const bytes = [...Buffer.concat(chunks)];
+  const result = await page.evaluate(async rawBytes => {
+    const { serializeProject } = await import('/src/project.js');
+    const { parseProjectPackageBytes } = await import('/src/project-package.js');
+    app.commitActiveFrame();
+    const unpacked = await parseProjectPackageBytes(new Uint8Array(rawBytes));
+    const expected = JSON.stringify(serializeProject(app));
+    return { unpackedJson: JSON.stringify(unpacked), expected, stkArtworks: Object.keys(unpacked.stkArtworks) };
+  }, bytes);
+  expect(result.unpackedJson).toBe(result.expected);
+  expect(result.stkArtworks).toEqual(['stk1', 'stk2']);
 });

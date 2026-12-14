@@ -214,3 +214,33 @@ test('storage waits for transaction completion and rejects an aborted transactio
   database.completeNextTransaction();
   assert.equal(await finalRead, 'durable payload');
 });
+
+test('storage persists and clears the linked Google Drive file metadata', async () => {
+  const database = new FakeDatabase();
+  globalThis.indexedDB = createFakeIndexedDb(database);
+  const { readStoredDriveFile, writeStoredDriveFile } = await import(`../src/storage.js?drive-test=${Date.now()}`);
+
+  const writeLink = writeStoredDriveFile({ fileId: 'drive-1', fileName: 'walk.stm', savedAt: 1234 });
+  await waitFor(() => database.requests.length === 1);
+  database.succeedNextRequest();
+  database.completeNextTransaction();
+  await writeLink;
+
+  const readLink = readStoredDriveFile();
+  await waitFor(() => database.requests.length === 1);
+  database.succeedNextRequest();
+  database.completeNextTransaction();
+  assert.deepEqual(await readLink, { fileId: 'drive-1', fileName: 'walk.stm', savedAt: 1234 });
+
+  const clearLink = writeStoredDriveFile(null);
+  await waitFor(() => database.requests.length === 1);
+  database.succeedNextRequest();
+  database.completeNextTransaction();
+  await clearLink;
+
+  const afterClear = readStoredDriveFile();
+  await waitFor(() => database.requests.length === 1);
+  database.succeedNextRequest();
+  database.completeNextTransaction();
+  assert.equal(await afterClear, null);
+});

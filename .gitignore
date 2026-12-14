@@ -1,6 +1,9 @@
 node_modules/
 playwright-report/
 test-results/
+_site/
+.env.local
+.env.*.local
 
 # Real-world Pivot figures used by the tests; other people's work, so kept out of the public repo
 stk/
